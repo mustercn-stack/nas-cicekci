@@ -1,3 +1,4 @@
+import { API_BASE } from "@/constants/api";
 import React, { useState, useCallback } from "react";
 import {
   View,
@@ -17,7 +18,6 @@ import { Feather } from "@expo/vector-icons";
 import Colors from "@/constants/colors";
 
 const C = Colors.light;
-const DOMAIN = process.env.EXPO_PUBLIC_DOMAIN;
 
 type Siparis = {
   id: number;
@@ -85,7 +85,7 @@ export default function MusteriDetayScreen() {
   async function fetchMusteri() {
     setYukleniyor(true);
     try {
-      const res = await fetch(`https://${DOMAIN}/api/musteriler/${encodeURIComponent(decodedTel)}`);
+      const res = await fetch(`${API_BASE}/api/musteriler/${encodeURIComponent(decodedTel)}`);
       if (!res.ok) throw new Error("Müşteri bulunamadı");
       const data = await res.json();
       setMusteri(data.musteri);
@@ -108,7 +108,7 @@ export default function MusteriDetayScreen() {
   async function kaydet() {
     setKaydediliyor(true);
     try {
-      await fetch(`https://${DOMAIN}/api/musteriler/${encodeURIComponent(decodedTel)}`, {
+      await fetch(`${API_BASE}/api/musteriler/${encodeURIComponent(decodedTel)}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ vip, notlar: not, etiket }),

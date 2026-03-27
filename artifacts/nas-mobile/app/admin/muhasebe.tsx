@@ -1,3 +1,4 @@
+import { API_BASE } from "@/constants/api";
 import React, { useState, useCallback } from "react";
 import {
   View,
@@ -16,7 +17,6 @@ import { Feather } from "@expo/vector-icons";
 import Colors from "@/constants/colors";
 
 const C = Colors.light;
-const DOMAIN = process.env.EXPO_PUBLIC_DOMAIN;
 
 const GIDER_KATEGORILER = ["Hammadde", "Kira", "Personel", "Kargo", "Pleksi", "Reklam", "Diğer"];
 
@@ -71,9 +71,9 @@ export default function MuhasebeScreen() {
     try {
       setLoading(true);
       const [ozetRes, giderRes, ayarRes] = await Promise.all([
-        fetch(`https://${DOMAIN}/api/muhasebe/ozet`),
-        fetch(`https://${DOMAIN}/api/giderler`),
-        fetch(`https://${DOMAIN}/api/ayarlar`),
+        fetch(`${API_BASE}/api/muhasebe/ozet`),
+        fetch(`${API_BASE}/api/giderler`),
+        fetch(`${API_BASE}/api/ayarlar`),
       ]);
       const [ozetData, giderData, ayarData] = await Promise.all([
         ozetRes.json(),
@@ -109,7 +109,7 @@ export default function MuhasebeScreen() {
     }
     setGiderEkleniyor(true);
     try {
-      await fetch(`https://${DOMAIN}/api/giderler`, {
+      await fetch(`${API_BASE}/api/giderler`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(yeniGider),
@@ -130,7 +130,7 @@ export default function MuhasebeScreen() {
       {
         text: "Sil", style: "destructive", onPress: async () => {
           try {
-            await fetch(`https://${DOMAIN}/api/giderler/${id}`, { method: "DELETE" });
+            await fetch(`${API_BASE}/api/giderler/${id}`, { method: "DELETE" });
             fetch_();
           } catch {
             Alert.alert("Hata", "Silinemedi.");

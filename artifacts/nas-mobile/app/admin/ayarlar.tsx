@@ -1,3 +1,4 @@
+import { API_BASE } from "@/constants/api";
 import React, { useState, useEffect } from "react";
 import {
   View,
@@ -16,7 +17,6 @@ import { Feather } from "@expo/vector-icons";
 import Colors from "@/constants/colors";
 
 const C = Colors.light;
-const DOMAIN = process.env.EXPO_PUBLIC_DOMAIN;
 
 type Ortak = { ad: string; oran: number };
 
@@ -57,7 +57,7 @@ export default function AyarlarScreen() {
   useEffect(() => {
     (async () => {
       try {
-        const res = await fetch(`https://${DOMAIN}/api/ayarlar`);
+        const res = await fetch(`${API_BASE}/api/ayarlar`);
         const data = await res.json();
         setForm({
           iban: data.iban || "",
@@ -128,7 +128,7 @@ export default function AyarlarScreen() {
       if (form.yeni_pin) {
         payload.admin_pin = form.yeni_pin;
       }
-      const res = await fetch(`https://${DOMAIN}/api/ayarlar`, {
+      const res = await fetch(`${API_BASE}/api/ayarlar`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),

@@ -1,3 +1,4 @@
+import { API_BASE } from "@/constants/api";
 import React, { useState, useCallback } from "react";
 import {
   View,
@@ -14,7 +15,6 @@ import { Feather } from "@expo/vector-icons";
 import Colors from "@/constants/colors";
 
 const C = Colors.light;
-const DOMAIN = process.env.EXPO_PUBLIC_DOMAIN;
 
 type Musteri = {
   id: string;
@@ -40,8 +40,8 @@ export default function MusterilerScreen() {
     setYukleniyor(true);
     try {
       const url = q
-        ? `https://${DOMAIN}/api/musteriler?arama=${encodeURIComponent(q)}`
-        : `https://${DOMAIN}/api/musteriler`;
+        ? `${API_BASE}/api/musteriler?arama=${encodeURIComponent(q)}`
+        : `${API_BASE}/api/musteriler`;
       const res = await fetch(url);
       const data = await res.json();
       setMusteriler(data);

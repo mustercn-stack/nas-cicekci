@@ -26,6 +26,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import { useGetSiparis, useUpdateSiparisDurum, useUpdateSiparis } from "@workspace/api-client-react";
 import Colors from "@/constants/colors";
+import { API_BASE } from "@/constants/api";
 
 const C = Colors.light;
 
@@ -79,15 +80,15 @@ export default function SiparisDetayScreen() {
       );
       const base64 = optimized.base64;
       if (!base64) throw new Error("base64 alınamadı");
-      const domain = process.env.EXPO_PUBLIC_DOMAIN;
-      const uploadRes = await fetch(`https://${domain}/api/upload`, {
+      const domain = API_BASE;
+      const uploadRes = await fetch(`${domain}/api/upload`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ base64, mimetype: "image/jpeg" }),
       });
       if (!uploadRes.ok) throw new Error("Upload başarısız");
       const { url } = await uploadRes.json();
-      await fetch(`https://${domain}/api/siparisler/${id}/fotograflar`, {
+      await fetch(`${domain}/api/siparisler/${id}/fotograflar`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ fotograf: url }),
@@ -124,8 +125,8 @@ export default function SiparisDetayScreen() {
       {
         text: "Sil", style: "destructive", onPress: async () => {
           try {
-            const domain = process.env.EXPO_PUBLIC_DOMAIN;
-            await fetch(`https://${domain}/api/siparisler/${id}/fotograflar/${index}`, { method: "DELETE" });
+            const domain = API_BASE;
+            await fetch(`${domain}/api/siparisler/${id}/fotograflar/${index}`, { method: "DELETE" });
             refetch();
           } catch {
             Alert.alert("Hata", "Fotoğraf silinemedi.");

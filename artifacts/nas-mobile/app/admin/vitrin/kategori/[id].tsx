@@ -1,3 +1,4 @@
+import { API_BASE } from "@/constants/api";
 import React, { useState, useEffect } from "react";
 import {
   View,
@@ -21,7 +22,6 @@ import { Feather } from "@expo/vector-icons";
 import Colors from "@/constants/colors";
 
 const C = Colors.light;
-const DOMAIN = process.env.EXPO_PUBLIC_DOMAIN;
 
 const GORSEL_BLOKLAR = [
   "cicek_turleri","buket_modeli","sandik_modeller","sandik_ozel",
@@ -66,7 +66,7 @@ export default function KategoriItemEditScreen() {
     if (isYeni) return;
     (async () => {
       try {
-        const res = await fetch(`https://${DOMAIN}/api/vitrin/${id}`);
+        const res = await fetch(`${API_BASE}/api/vitrin/${id}`);
         const data = await res.json();
         if (data) {
           setForm({
@@ -101,7 +101,7 @@ export default function KategoriItemEditScreen() {
       );
       const base64 = optimized.base64;
       if (!base64) throw new Error("base64 alınamadı");
-      const uploadRes = await fetch(`https://${DOMAIN}/api/upload`, {
+      const uploadRes = await fetch(`${API_BASE}/api/upload`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ base64, mimetype: "image/jpeg" }),
@@ -167,13 +167,13 @@ export default function KategoriItemEditScreen() {
       };
 
       if (isYeni) {
-        await fetch(`https://${DOMAIN}/api/vitrin`, {
+        await fetch(`${API_BASE}/api/vitrin`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
       } else {
-        await fetch(`https://${DOMAIN}/api/vitrin/${id}`, {
+        await fetch(`${API_BASE}/api/vitrin/${id}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),

@@ -1,3 +1,4 @@
+import { API_BASE } from "@/constants/api";
 import React, { useState, useCallback } from "react";
 import {
   View,
@@ -16,7 +17,6 @@ import { useGetVitrinBloklar } from "@workspace/api-client-react";
 import Colors from "@/constants/colors";
 
 const C = Colors.light;
-const DOMAIN = process.env.EXPO_PUBLIC_DOMAIN;
 
 export default function KampanyaListScreen() {
   const insets = useSafeAreaInsets();
@@ -29,7 +29,7 @@ export default function KampanyaListScreen() {
   async function aktifToggle(item: any) {
     setToggling(item.id);
     try {
-      await fetch(`https://${DOMAIN}/api/vitrin/${item.id}`, {
+      await fetch(`${API_BASE}/api/vitrin/${item.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ aktif: !item.aktif }),
@@ -48,7 +48,7 @@ export default function KampanyaListScreen() {
       {
         text: "Sil", style: "destructive", onPress: async () => {
           try {
-            await fetch(`https://${DOMAIN}/api/vitrin/${id}`, { method: "DELETE" });
+            await fetch(`${API_BASE}/api/vitrin/${id}`, { method: "DELETE" });
             refetch();
           } catch {
             Alert.alert("Hata", "Silinemedi.");
@@ -60,7 +60,7 @@ export default function KampanyaListScreen() {
 
   async function kopyala(item: any) {
     try {
-      await fetch(`https://${DOMAIN}/api/vitrin`, {
+      await fetch(`${API_BASE}/api/vitrin`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

@@ -1,3 +1,4 @@
+import { API_BASE } from "@/constants/api";
 import React, { useState, useCallback } from "react";
 import {
   View, Text, StyleSheet, FlatList, TouchableOpacity,
@@ -9,7 +10,6 @@ import { Feather } from "@expo/vector-icons";
 import Colors from "@/constants/colors";
 
 const C = Colors.light;
-const DOMAIN = process.env.EXPO_PUBLIC_DOMAIN;
 
 type Urun = {
   id: number;
@@ -43,7 +43,7 @@ export default function UrunlerAdminScreen() {
   const yukle = useCallback(async () => {
     setYukleniyor(true);
     try {
-      const res = await fetch(`https://${DOMAIN}/api/urunler/admin/hepsi`);
+      const res = await fetch(`${API_BASE}/api/urunler/admin/hepsi`);
       const data = await res.json();
       setUrunler(data);
     } catch {
@@ -56,7 +56,7 @@ export default function UrunlerAdminScreen() {
 
   async function aktifDegistir(id: number, aktif: boolean) {
     try {
-      await fetch(`https://${DOMAIN}/api/urunler/${id}`, {
+      await fetch(`${API_BASE}/api/urunler/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ aktif: !aktif }),
@@ -73,7 +73,7 @@ export default function UrunlerAdminScreen() {
       {
         text: "Sil", style: "destructive", onPress: async () => {
           try {
-            await fetch(`https://${DOMAIN}/api/urunler/${id}`, { method: "DELETE" });
+            await fetch(`${API_BASE}/api/urunler/${id}`, { method: "DELETE" });
             setUrunler((prev) => prev.filter((u) => u.id !== id));
           } catch {
             Alert.alert("Hata", "Ürün silinemedi.");

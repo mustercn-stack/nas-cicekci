@@ -1,3 +1,4 @@
+import { API_BASE } from "@/constants/api";
 import React, { useState, useCallback } from "react";
 import {
   View,
@@ -16,7 +17,6 @@ import { Feather } from "@expo/vector-icons";
 import Colors from "@/constants/colors";
 
 const C = Colors.light;
-const DOMAIN = process.env.EXPO_PUBLIC_DOMAIN;
 
 export default function KategoriListScreen() {
   const insets = useSafeAreaInsets();
@@ -28,7 +28,7 @@ export default function KategoriListScreen() {
   const fetchItems = useCallback(async () => {
     try {
       setIsLoading(true);
-      const res = await fetch(`https://${DOMAIN}/api/vitrin?blok_tipi=${blok_tipi}`);
+      const res = await fetch(`${API_BASE}/api/vitrin?blok_tipi=${blok_tipi}`);
       const data = await res.json();
       setVitrinItems(Array.isArray(data) ? data : []);
     } catch {
@@ -45,7 +45,7 @@ export default function KategoriListScreen() {
   async function aktifToggle(item: any) {
     setToggling(item.id);
     try {
-      await fetch(`https://${DOMAIN}/api/vitrin/${item.id}`, {
+      await fetch(`${API_BASE}/api/vitrin/${item.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ aktif: !item.aktif }),
@@ -64,7 +64,7 @@ export default function KategoriListScreen() {
       {
         text: "Sil", style: "destructive", onPress: async () => {
           try {
-            await fetch(`https://${DOMAIN}/api/vitrin/${id}`, { method: "DELETE" });
+            await fetch(`${API_BASE}/api/vitrin/${id}`, { method: "DELETE" });
             refetch();
           } catch {
             Alert.alert("Hata", "Silinemedi.");

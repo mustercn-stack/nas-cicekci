@@ -1,3 +1,4 @@
+import { API_BASE } from "@/constants/api";
 import React, { useState, useEffect, useRef } from "react";
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput,
@@ -12,7 +13,6 @@ import Colors from "@/constants/colors";
 
 const C = Colors.light;
 const W = Dimensions.get("window").width;
-const DOMAIN = process.env.EXPO_PUBLIC_DOMAIN;
 
 /* ─── TİPLER ─── */
 type Ekran = "anasayfa" | "kiz_isteme" | "tum_setler" | "kamp_detay" | "form" | "tamam";
@@ -168,7 +168,7 @@ export default function SiparisEkrani() {
   const popupScaleVals = useRef<Record<string, Animated.Value>>({});
 
   useEffect(() => {
-    fetch(`https://${DOMAIN}/api/vitrin`)
+    fetch(`${API_BASE}/api/vitrin`)
       .then((r) => r.json())
       .then((data) => { setVitrin(mapVitrin(data)); setVitrinYukleniyor(false); })
       .catch(() => setVitrinYukleniyor(false));
@@ -240,7 +240,7 @@ export default function SiparisEkrani() {
       suslemeGorselUrl: S.susleme === "bize" ? "" : vitrin?.suslemeler.find((s) => s.id === S.suslemeSec)?.gorselUrl || "",
     };
     try {
-      const res = await fetch(`https://${DOMAIN}/api/siparisler`, {
+      const res = await fetch(`${API_BASE}/api/siparisler`, {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           musteri_adi: `${S.gelin} & ${S.damat}`, musteri_tel: S.tel,

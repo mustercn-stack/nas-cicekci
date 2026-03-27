@@ -1,3 +1,4 @@
+import { API_BASE } from "@/constants/api";
 import React, { useState, useEffect } from "react";
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
@@ -9,7 +10,6 @@ import { Feather } from "@expo/vector-icons";
 import Colors from "@/constants/colors";
 
 const C = Colors.light;
-const DOMAIN = process.env.EXPO_PUBLIC_DOMAIN;
 
 const initialForm = {
   baslik: "",
@@ -43,7 +43,7 @@ export default function UrunDuzenleScreen() {
     if (!yeni) {
       (async () => {
         try {
-          const res = await fetch(`https://${DOMAIN}/api/urunler/${id}`);
+          const res = await fetch(`${API_BASE}/api/urunler/${id}`);
           const u = await res.json();
           const gorseller = u.gorseller || [];
           const icerik = u.icerik || {};
@@ -108,8 +108,8 @@ export default function UrunDuzenleScreen() {
       };
 
       const url = yeni
-        ? `https://${DOMAIN}/api/urunler`
-        : `https://${DOMAIN}/api/urunler/${id}`;
+        ? `${API_BASE}/api/urunler`
+        : `${API_BASE}/api/urunler/${id}`;
       const method = yeni ? "POST" : "PUT";
 
       const res = await fetch(url, {

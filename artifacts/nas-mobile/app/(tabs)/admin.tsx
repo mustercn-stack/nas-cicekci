@@ -14,6 +14,7 @@ import { Feather } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useGetMuhasebeOzet } from "@workspace/api-client-react";
 import Colors from "@/constants/colors";
+import { API_BASE } from "@/constants/api";
 
 const C = Colors.light;
 const ADMIN_TOKEN_KEY = "nas_admin_token";
@@ -27,7 +28,7 @@ function PinInput({ onSuccess }: { onSuccess: () => void }) {
     setLoading(true);
     setHata(false);
     try {
-      const res = await fetch(`https://${process.env.EXPO_PUBLIC_DOMAIN}/api/admin/login`, {
+      const res = await fetch(`${API_BASE}/api/admin/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ pin }),
