@@ -1,22 +1,34 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: NAS Çiçekçi Sipariş Yönetim API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: siparisler
+    description: Sipariş yönetimi
+  - name: vitrin
+    description: Vitrin içerik yönetimi
+  - name: ayarlar
+    description: Uygulama ayarları
+  - name: musteri
+    description: Müşteri/CRM işlemleri
+  - name: muhasebe
+    description: Muhasebe işlemleri
+  - name: maliyetler
+    description: Maliyet yönetimi
+  - name: ortak-odemeler
+    description: Ortak ödeme takibi
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +36,464 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /siparisler:
+    get:
+      operationId: getSiparisler
+      tags: [siparisler]
+      summary: Siparişleri listele
+      parameters:
+        - name: durum
+          in: query
+          schema:
+            type: string
+            enum: [onay, kapora, hazir, hazir-son, teslim, iptal]
+        - name: arama
+          in: query
+          schema:
+            type: string
+        - name: tarih_baslangic
+          in: query
+          schema:
+            type: string
+        - name: tarih_bitis
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Sipariş listesi
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Siparis"
+    post:
+      operationId: createSiparis
+      tags: [siparisler]
+      summary: Yeni sipariş oluştur
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SiparisCreate"
+      responses:
+        "201":
+          description: Sipariş oluşturuldu
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Siparis"
+
+  /siparisler/{id}:
+    get:
+      operationId: getSiparis
+      tags: [siparisler]
+      summary: Sipariş detayı
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Sipariş detayı
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Siparis"
+        "404":
+          description: Bulunamadı
+    put:
+      operationId: updateSiparis
+      tags: [siparisler]
+      summary: Sipariş güncelle
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SiparisUpdate"
+      responses:
+        "200":
+          description: Güncellendi
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Siparis"
+
+  /siparisler/{id}/durum:
+    patch:
+      operationId: updateSiparisDurum
+      tags: [siparisler]
+      summary: Sipariş durumunu güncelle
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DurumUpdate"
+      responses:
+        "200":
+          description: Güncellendi
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Siparis"
+
+  /siparisler/{id}/fotograflar:
+    post:
+      operationId: addFotograf
+      tags: [siparisler]
+      summary: Sipariş fotoğrafı ekle
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                fotograf:
+                  type: string
+                  description: Base64 encoded image
+              required: [fotograf]
+      responses:
+        "200":
+          description: Fotoğraf eklendi
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Siparis"
+
+  /vitrin:
+    get:
+      operationId: getVitrinBloklar
+      tags: [vitrin]
+      summary: Vitrin bloklarını listele
+      parameters:
+        - name: blok_tipi
+          in: query
+          schema:
+            type: string
+            enum: [kampanya, buket, sandik, cikolata, ekstra, diger]
+      responses:
+        "200":
+          description: Vitrin blokları
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/VitrinBlok"
+    post:
+      operationId: createVitrinBlok
+      tags: [vitrin]
+      summary: Vitrin bloğu oluştur
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VitrinBlokCreate"
+      responses:
+        "201":
+          description: Oluşturuldu
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VitrinBlok"
+
+  /vitrin/{id}:
+    put:
+      operationId: updateVitrinBlok
+      tags: [vitrin]
+      summary: Vitrin bloğu güncelle
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VitrinBlokCreate"
+      responses:
+        "200":
+          description: Güncellendi
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VitrinBlok"
+    delete:
+      operationId: deleteVitrinBlok
+      tags: [vitrin]
+      summary: Vitrin bloğu sil
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Silindi
+
+  /ayarlar:
+    get:
+      operationId: getAyarlar
+      tags: [ayarlar]
+      summary: Ayarları getir
+      responses:
+        "200":
+          description: Ayarlar
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ayarlar"
+    put:
+      operationId: updateAyarlar
+      tags: [ayarlar]
+      summary: Ayarları güncelle
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Ayarlar"
+      responses:
+        "200":
+          description: Güncellendi
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ayarlar"
+
+  /musteriler:
+    get:
+      operationId: getMusteriler
+      tags: [musteri]
+      summary: Müşteri listesi
+      parameters:
+        - name: arama
+          in: query
+          schema:
+            type: string
+        - name: vip
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: Müşteri listesi
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Musteri"
+
+  /musteriler/{id}:
+    get:
+      operationId: getMusteri
+      tags: [musteri]
+      summary: Müşteri detayı ve sipariş geçmişi
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Müşteri detayı
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MusteriDetay"
+    put:
+      operationId: updateMusteri
+      tags: [musteri]
+      summary: Müşteri güncelle
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MusteriUpdate"
+      responses:
+        "200":
+          description: Güncellendi
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Musteri"
+
+  /muhasebe/ozet:
+    get:
+      operationId: getMuhasebeOzet
+      tags: [muhasebe]
+      summary: Muhasebe özeti
+      parameters:
+        - name: baslangic
+          in: query
+          schema:
+            type: string
+        - name: bitis
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Muhasebe özeti
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MuhasebeOzet"
+
+  /muhasebe/siparisler-maliyet:
+    get:
+      operationId: getMuhasebeSiparislerMaliyet
+      tags: [muhasebe]
+      summary: Sipariş bazlı maliyet-kar listesi
+      responses:
+        "200":
+          description: Sipariş maliyet listesi
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SiparisMaliyet"
+
+  /maliyetler:
+    get:
+      operationId: getMaliyetler
+      tags: [maliyetler]
+      summary: Maliyet bileşenlerini listele
+      responses:
+        "200":
+          description: Maliyet bileşenleri
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Maliyet"
+    put:
+      operationId: updateMaliyetler
+      tags: [maliyetler]
+      summary: Maliyet bileşenlerini güncelle
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: "#/components/schemas/MaliyetUpdate"
+      responses:
+        "200":
+          description: Güncellendi
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Maliyet"
+
+  /ortak-odemeler:
+    get:
+      operationId: getOrtakOdemeler
+      tags: [ortak-odemeler]
+      summary: Ortak ödeme geçmişi
+      responses:
+        "200":
+          description: Ödeme listesi
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OrtakOdeme"
+    post:
+      operationId: createOrtakOdeme
+      tags: [ortak-odemeler]
+      summary: Ortak ödemesi ekle
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrtakOdemeCreate"
+      responses:
+        "201":
+          description: Ödeme eklendi
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrtakOdeme"
+
+  /admin/login:
+    post:
+      operationId: adminLogin
+      tags: [admin]
+      summary: Admin PIN ile giriş
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                pin:
+                  type: string
+              required: [pin]
+      responses:
+        "200":
+          description: Giriş başarılı
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  token:
+                    type: string
+                required: [success, token]
+        "401":
+          description: Hatalı PIN
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +504,439 @@ components:
       required:
         - status
 
+    Siparis:
+      type: object
+      properties:
+        id:
+          type: integer
+        musteri_adi:
+          type: string
+        musteri_tel:
+          type: string
+        musteri_adres:
+          type: string
+        etkinlik_turu:
+          type: string
+          enum: [kiz_isteme, bebek, diger]
+        durum:
+          type: string
+          enum: [onay, kapora, hazir, hazir-son, teslim, iptal]
+        detaylar:
+          type: object
+          additionalProperties: true
+        adimlar:
+          type: object
+          additionalProperties: true
+        pleksi_durum:
+          type: string
+          enum: [bekle, verildi, geldi]
+        kapora:
+          type: number
+        toplam_fiyat:
+          type: number
+        fotograflar:
+          type: array
+          items:
+            type: string
+        teslimat_tarihi:
+          type: string
+        notlar:
+          type: string
+        created_at:
+          type: string
+        updated_at:
+          type: string
+      required:
+        - id
+        - musteri_adi
+        - musteri_tel
+        - durum
+
+    SiparisCreate:
+      type: object
+      properties:
+        musteri_adi:
+          type: string
+        musteri_tel:
+          type: string
+        musteri_adres:
+          type: string
+        etkinlik_turu:
+          type: string
+          enum: [kiz_isteme, bebek, diger]
+        detaylar:
+          type: object
+          additionalProperties: true
+        adimlar:
+          type: object
+          additionalProperties: true
+        toplam_fiyat:
+          type: number
+        teslimat_tarihi:
+          type: string
+        notlar:
+          type: string
+      required:
+        - musteri_adi
+        - musteri_tel
+        - etkinlik_turu
+
+    SiparisUpdate:
+      type: object
+      properties:
+        musteri_adi:
+          type: string
+        musteri_tel:
+          type: string
+        musteri_adres:
+          type: string
+        detaylar:
+          type: object
+          additionalProperties: true
+        adimlar:
+          type: object
+          additionalProperties: true
+        pleksi_durum:
+          type: string
+          enum: [bekle, verildi, geldi]
+        kapora:
+          type: number
+        toplam_fiyat:
+          type: number
+        fotograflar:
+          type: array
+          items:
+            type: string
+        teslimat_tarihi:
+          type: string
+        notlar:
+          type: string
+
+    DurumUpdate:
+      type: object
+      properties:
+        durum:
+          type: string
+          enum: [onay, kapora, hazir, hazir-son, teslim, iptal]
+      required:
+        - durum
+
+    VitrinBlok:
+      type: object
+      properties:
+        id:
+          type: integer
+        blok_tipi:
+          type: string
+          enum: [kampanya, buket, sandik, cikolata, ekstra, diger]
+        baslik:
+          type: string
+        gorsel_url:
+          type: string
+        detaylar:
+          type: object
+          additionalProperties: true
+        aktif:
+          type: boolean
+        sira:
+          type: integer
+        fiyat:
+          type: number
+        created_at:
+          type: string
+      required:
+        - id
+        - blok_tipi
+        - aktif
+        - sira
+
+    VitrinBlokCreate:
+      type: object
+      properties:
+        blok_tipi:
+          type: string
+          enum: [kampanya, buket, sandik, cikolata, ekstra, diger]
+        baslik:
+          type: string
+        gorsel_url:
+          type: string
+        detaylar:
+          type: object
+          additionalProperties: true
+        aktif:
+          type: boolean
+        sira:
+          type: integer
+        fiyat:
+          type: number
+      required:
+        - blok_tipi
+        - aktif
+        - sira
+
+    Ayarlar:
+      type: object
+      properties:
+        id:
+          type: integer
+        isletme_adi:
+          type: string
+        isletme_aciklama:
+          type: string
+        iban:
+          type: string
+        iban2:
+          type: string
+        iban_sahibi:
+          type: string
+        kapora_orani:
+          type: number
+        anne_fiyat:
+          type: number
+        kahve_fiyat:
+          type: number
+        pleksi_fiyat:
+          type: number
+        cikolata_fiyat:
+          type: number
+        min_siparis_tutari:
+          type: number
+        pleksici_tel:
+          type: string
+        admin_pin:
+          type: string
+        whatsapp_tel:
+          type: string
+
+    Musteri:
+      type: object
+      properties:
+        id:
+          type: integer
+        ad:
+          type: string
+        tel:
+          type: string
+        adres:
+          type: string
+        vip:
+          type: boolean
+        siparis_sayisi:
+          type: integer
+        toplam_harcama:
+          type: number
+        son_siparis:
+          type: string
+        created_at:
+          type: string
+      required:
+        - id
+        - ad
+        - tel
+
+    MusteriDetay:
+      type: object
+      properties:
+        musteri:
+          $ref: "#/components/schemas/Musteri"
+        siparisler:
+          type: array
+          items:
+            $ref: "#/components/schemas/Siparis"
+      required:
+        - musteri
+        - siparisler
+
+    MusteriUpdate:
+      type: object
+      properties:
+        ad:
+          type: string
+        tel:
+          type: string
+        adres:
+          type: string
+        vip:
+          type: boolean
+        notlar:
+          type: string
+
+    MuhasebeOzet:
+      type: object
+      properties:
+        toplam_gelir:
+          type: number
+        toplam_siparis:
+          type: integer
+        teslim_edilen:
+          type: integer
+        bekleyen:
+          type: integer
+        iptal_edilen:
+          type: integer
+        ortalama_siparis:
+          type: number
+        toplam_maliyet:
+          type: number
+        toplam_kar:
+          type: number
+        ortak1_pay:
+          type: number
+        ortak2_pay:
+          type: number
+        ortak2_odenen:
+          type: number
+        ortak2_kalan:
+          type: number
+        aylik_ozet:
+          type: array
+          items:
+            type: object
+            properties:
+              ay:
+                type: string
+              gelir:
+                type: number
+              maliyet:
+                type: number
+              siparis_sayisi:
+                type: integer
+            required:
+              - ay
+              - gelir
+              - siparis_sayisi
+        haftalik_ozet:
+          type: array
+          items:
+            type: object
+            properties:
+              hafta:
+                type: string
+              gelir:
+                type: number
+              siparis_sayisi:
+                type: integer
+            required:
+              - hafta
+              - gelir
+              - siparis_sayisi
+        yillik_ozet:
+          type: array
+          items:
+            type: object
+            properties:
+              yil:
+                type: string
+              gelir:
+                type: number
+              maliyet:
+                type: number
+              siparis_sayisi:
+                type: integer
+            required:
+              - yil
+              - gelir
+              - siparis_sayisi
+      required:
+        - toplam_gelir
+        - toplam_siparis
+        - teslim_edilen
+        - bekleyen
+        - iptal_edilen
+        - ortalama_siparis
+        - aylik_ozet
+
+    SiparisMaliyet:
+      type: object
+      properties:
+        id:
+          type: integer
+        musteri_adi:
+          type: string
+        durum:
+          type: string
+        etkinlik_turu:
+          type: string
+        teslimat_tarihi:
+          type: string
+        created_at:
+          type: string
+        satis_fiyati:
+          type: number
+        maliyet:
+          type: number
+        kar:
+          type: number
+      required:
+        - id
+        - musteri_adi
+        - durum
+        - satis_fiyati
+        - maliyet
+        - kar
+
+    Maliyet:
+      type: object
+      properties:
+        id:
+          type: integer
+        bilesen_key:
+          type: string
+        bilesen_adi:
+          type: string
+        birim_fiyat:
+          type: number
+        updated_at:
+          type: string
+      required:
+        - id
+        - bilesen_key
+        - bilesen_adi
+        - birim_fiyat
+
+    MaliyetUpdate:
+      type: object
+      properties:
+        bilesen_key:
+          type: string
+        birim_fiyat:
+          type: number
+      required:
+        - bilesen_key
+        - birim_fiyat
+
+    OrtakOdeme:
+      type: object
+      properties:
+        id:
+          type: integer
+        ortak_no:
+          type: integer
+        tutar:
+          type: number
+        aciklama:
+          type: string
+        tarih:
+          type: string
+        created_at:
+          type: string
+      required:
+        - id
+        - ortak_no
+        - tutar
+        - tarih
+
+    OrtakOdemeCreate:
+      type: object
+      properties:
+        ortak_no:
+          type: integer
+        tutar:
+          type: number
+        aciklama:
+          type: string
+        tarih:
+          type: string
+      required:
+        - tutar
+        - tarih

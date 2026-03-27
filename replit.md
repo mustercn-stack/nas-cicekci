@@ -16,12 +16,26 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **API codegen**: Orval (from OpenAPI spec)
 - **Build**: esbuild (CJS bundle)
 
+## NAS Çiçekçi App
+
+Florist order management system with:
+- **Web App** (`artifacts/nas-web`): React/Vite, landing page, 7-step order wizard, admin panel (PIN: 1234), muhasebe, CRM, vitrin, ayarlar
+- **Mobile App** (`artifacts/nas-mobile`): Expo/React Native, tab navigation with liquid glass, home dashboard, orders list, 6-step order form, admin panel with PIN auth, sipariş detail with durum flow and WhatsApp templates
+- **API Server** (`artifacts/api-server`): Express 5, routes for siparisler, vitrin, ayarlar, musteriler, muhasebe, admin login
+- **DB Schema**: `siparisler`, `vitrin_bloklar`, `ayarlar`, `musteriler_profil` tables (PostgreSQL + Drizzle)
+
+Admin PIN: `1234` (configurable in ayarlar table)
+
+Order status flow: `onay → kapora → hazir → hazir-son → teslim` (+ iptal)
+
 ## Structure
 
 ```text
 artifacts-monorepo/
 ├── artifacts/              # Deployable applications
-│   └── api-server/         # Express API server
+│   ├── api-server/         # Express API server (port 8080)
+│   ├── nas-web/            # React/Vite web app
+│   └── nas-mobile/         # Expo React Native mobile app
 ├── lib/                    # Shared libraries
 │   ├── api-spec/           # OpenAPI spec + Orval codegen config
 │   ├── api-client-react/   # Generated React Query hooks

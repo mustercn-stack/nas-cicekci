@@ -1,0 +1,27 @@
+kind = "mobile"
+previewPath = "/nas-mobile/"
+title = "NAS Çiçekçi - Mobil"
+version = "1.0.0"
+id = "artifacts/nas-mobile"
+router = "expo-domain"
+
+[[integratedSkills]]
+name = "expo"
+version = "1.0.0"
+
+[[services]]
+ensurePreviewReachable = "/status"
+name = "expo"
+paths = [ "/nas-mobile/" ]
+localPort = 19100
+
+[services.development]
+run = "pnpm --filter @workspace/nas-mobile run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/nas-mobile", "run", "build" ]
+run = [ "pnpm", "--filter", "@workspace/nas-mobile", "run", "serve" ]
+
+[services.env]
+PORT = "19100"
+BASE_PATH = "/nas-mobile/"

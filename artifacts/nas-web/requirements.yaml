@@ -1,0 +1,19 @@
+packages:
+  "framer-motion": "For stunning step-by-step form transitions and page animations"
+  "recharts": "For the admin dashboard revenue and order charts"
+  "date-fns": "For formatting delivery dates and timestamps elegantly"
+  "clsx": "For conditional tailwind classes"
+  "tailwind-merge": "For merging tailwind classes safely"
+
+images:
+  - path: "artifacts/nas-web/public/images/hero-floral.png"
+    description: "Elegant, premium, out-of-focus background of dusty rose and cream flowers, soft lighting, sophisticated boutique aesthetic"
+    aspect_ratio: "16:9"
+  - path: "artifacts/nas-web/public/images/auth-bg.png"
+    description: "Minimalist abstract warm champagne and soft pink gradient background with a subtle frosted glass texture"
+    aspect_ratio: "16:9"
+
+notes:
+  - "Admin auth uses a simple PIN based system storing token in localStorage ('nas_admin_token')."
+  - "Since wouter v3 is used, active links and routing will rely on full paths."
+  - "All mutations invalidate queries to keep UI in sync immediately."
