@@ -2,6 +2,7 @@ import { Switch, Route, Router as WouterRouter } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { setBaseUrl } from "@workspace/api-client-react";
 import NotFound from "@/pages/not-found";
 
 // Pages
@@ -15,6 +16,11 @@ import { Vitrin } from "./pages/admin/Vitrin";
 import { Crm } from "./pages/admin/Crm";
 import { Ayarlar } from "./pages/admin/Ayarlar";
 import { AdminLayout } from "./components/layout/AdminLayout";
+
+// Production'da Render.com API'sine yönlendir
+if (import.meta.env.VITE_API_URL) {
+  setBaseUrl(import.meta.env.VITE_API_URL);
+}
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -35,7 +41,6 @@ function AdminRoutes() {
         <Route path="/admin/vitrin" component={Vitrin} />
         <Route path="/admin/crm" component={Crm} />
         <Route path="/admin/ayarlar" component={Ayarlar} />
-        {/* Fallback inside admin layout */}
         <Route component={NotFound} />
       </Switch>
     </AdminLayout>
